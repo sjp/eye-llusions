@@ -160,26 +160,28 @@ test("dragging a view slider previews drafts and undoes as one step", async ({
   page,
   isMobile,
 }) => {
-  await open(page);
+  const { canvas } = await open(page);
   const handle = page.getByRole("button", { name: "Controls" });
   if (await handle.isVisible()) {
     await handle.click();
   }
   const slider = page.getByRole("slider", { name: "Repeats" });
+  // Each step waits for a frame, as a slow CI browser may take longer to render a draft
+  // than a quick drag takes, collapsing the whole drag into one draft.
+  const renders = async () => Number(await canvas.getAttribute("data-renders"));
   await expect(slider).toBeInViewport();
   await expect(slider).toHaveValue("8");
   if (isMobile) {
     // Playwright can't drag a range input by touch, so replay the events a drag fires.
-    await slider.evaluate(async (input: HTMLInputElement) => {
-      for (let value = 9; value <= 20; value++) {
-        input.value = String(value);
+    for (let value = 9; value <= 20; value++) {
+      const before = await renders();
+      await slider.evaluate((input: HTMLInputElement, next) => {
+        input.value = String(next);
         input.dispatchEvent(new Event("input", { bubbles: true }));
-        await new Promise((resolve) => {
-          setTimeout(resolve, 16);
-        });
-      }
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+      }, value);
+      await expect.poll(renders).toBeGreaterThan(before);
+    }
+    await slider.dispatchEvent("change");
   } else {
     const track = await box(slider);
     const y = track.y + track.height / 2;
@@ -188,8 +190,9 @@ test("dragging a view slider previews drafts and undoes as one step", async ({
     await page.mouse.move(start, y);
     await page.mouse.down();
     for (let step = 1; step <= 10; step++) {
+      const before = await renders();
       await page.mouse.move(start + step * track.width * 0.04, y);
-      await page.waitForTimeout(16);
+      await expect.poll(renders).toBeGreaterThan(before);
     }
     await page.mouse.up();
   }
