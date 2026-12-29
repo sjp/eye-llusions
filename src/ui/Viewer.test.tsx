@@ -190,7 +190,7 @@ describe("Viewer", () => {
     setup();
     const live = document.querySelectorAll("[aria-live]");
     expect(live).toHaveLength(1);
-    expect(live[0]?.classList.contains("viewer-advice")).toBe(true);
+    expect(live[0].classList.contains("viewer-advice")).toBe(true);
   });
 
   test("presets wait until the image has a size", () => {
