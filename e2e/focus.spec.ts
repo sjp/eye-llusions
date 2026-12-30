@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./guard.ts";
-import { openCreate, openLayers, toolbarAction } from "./preview.ts";
+import { expectFullscreen, openCreate, openLayers, toolbarAction } from "./preview.ts";
 
 /** Fails if focus has fallen back to the page itself. */
 async function expectFocusKept(page: Page) {
@@ -16,6 +16,7 @@ test("the viewer's instructions close to their button, and Escape closes them fi
   const help = page.getByRole("region", { name: "How to view" });
   const toggle = viewer.getByRole("button", { name: "How to view" });
   await expect(help).toBeVisible();
+  await expectFullscreen(page);
   await page.getByRole("button", { name: "Got it" }).click();
   await expect(help).toBeHidden();
   await expect(toggle).toBeFocused();
@@ -41,6 +42,7 @@ test("leaving a viewer opened from the gallery focuses the sample's View button"
   await view.click();
   const viewer = page.getByRole("dialog", { name: "Viewer" });
   await expect(viewer).toBeVisible();
+  await expectFullscreen(page);
   await viewer.getByRole("button", { name: "Exit" }).click();
   await expect(viewer).toBeHidden();
   await expect(page.getByRole("button", { name: name ?? "" })).toBeFocused();

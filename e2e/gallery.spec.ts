@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./guard.ts";
-import { layerNames, openLayers, settledPixels, toolbarAction } from "./preview.ts";
+import {
+  expectFullscreen,
+  layerNames,
+  openLayers,
+  settledPixels,
+  toolbarAction,
+} from "./preview.ts";
 
 /** The share of pixels brighter than black, and the number of distinct colours. */
 function inked(canvas: Locator) {
@@ -135,6 +141,7 @@ test("viewing a sample opens the viewer and leads back to the gallery", async ({
   const viewer = page.getByRole("dialog", { name: "Viewer" });
   await expect(viewer).toBeVisible();
   await expect(viewer.locator(".preview-canvas")).toHaveAttribute("data-quality", "full");
+  await expectFullscreen(page);
   await viewer.getByRole("button", { name: "Exit" }).click();
   await expect(page.getByRole("button", { name: "Start from blank" })).toBeVisible();
 });
@@ -144,6 +151,7 @@ test("tapping a thumbnail views its sample", async ({ page }) => {
   await page.getByRole("img", { name: "Heart stereogram" }).click();
   const viewer = page.getByRole("dialog", { name: "Viewer" });
   await expect(viewer).toBeVisible();
+  await expectFullscreen(page);
   await viewer.getByRole("button", { name: "Exit" }).click();
   await expect(page.getByRole("button", { name: "View Heart" })).toBeFocused();
 });
@@ -158,6 +166,7 @@ test("the viewer moves between samples with its buttons, arrow keys and swipes",
   const canvas = viewer.locator(".preview-canvas");
   await expect(title).toHaveText("Heart");
   await expect(canvas).toHaveAttribute("data-quality", "full");
+  await expectFullscreen(page);
   await page.getByRole("button", { name: "Got it" }).click();
   await viewer.getByRole("button", { name: "Next sample" }).click();
   await expect(title).toHaveText("Hello");
@@ -210,6 +219,7 @@ test("a first-time card explains viewing and opens a practice image", async ({ p
   await expect(viewer.getByText(/Practice image: look for the word HI/)).toBeVisible();
   await expect(viewer.locator(".preview-canvas")).toHaveAttribute("data-quality", "full");
   await expect(viewer.getByRole("button", { name: "Next sample" })).toHaveCount(0);
+  await expectFullscreen(page);
   await viewer.getByRole("button", { name: "Exit" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(card).toBeHidden();
