@@ -9,6 +9,18 @@ export async function openCreate(page: Page, hash = "") {
   }
 }
 
+/**
+ * Waits for a just-opened viewer to go full screen, where the browser can. That resizes
+ * the page, and Firefox drops a click whose press and release fall either side of it.
+ */
+export async function expectFullscreen(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => !document.fullscreenEnabled || document.fullscreenElement !== null),
+    )
+    .toBe(true);
+}
+
 /** Opens the Create screen, or a share link's `#r=…` fragment, with the controls showing. */
 export async function openLayers(page: Page, hash = "") {
   await openCreate(page, hash);

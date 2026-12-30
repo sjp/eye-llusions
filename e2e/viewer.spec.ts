@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./guard.ts";
-import { openCreate } from "./preview.ts";
+import { expectFullscreen, openCreate } from "./preview.ts";
 
 async function openViewer(page: Page) {
   await openCreate(page);
@@ -8,6 +8,7 @@ async function openViewer(page: Page) {
   await page.getByRole("button", { name: "View" }).click();
   const viewer = page.getByRole("dialog", { name: "Viewer" });
   await expect(viewer).toBeVisible();
+  await expectFullscreen(page);
   const canvas = viewer.locator(".preview-canvas");
   await expect(canvas).toHaveAttribute("data-quality", "full");
   return { viewer, canvas };
